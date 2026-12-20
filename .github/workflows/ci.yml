@@ -1,0 +1,31 @@
+name: C++ CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Release
+        run: cmake -B build-release -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Release
+        run: cmake --build build-release -j
+
+      - name: Run Unit & Differential Tests (Release)
+        run: ctest --test-dir build-release --output-on-failure
+
+      - name: Configure ASan + UBSan
+        run: cmake -B build-asan -DENABLE_SANITIZERS=ON
+
+      - name: Build ASan + UBSan
+        run: cmake --build build-asan -j
+
+      - name: Run Unit & Differential Tests (ASan + UBSan)
+        run: ctest --test-dir build-asan --output-on-failure
